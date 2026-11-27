@@ -102,6 +102,21 @@ h1.title{font-size:34px;font-weight:900;color:var(--red);margin:6px 0 4px;text-s
 .notice{background:#fff;border:3px solid var(--yellow);border-radius:14px;padding:12px 14px;font-weight:700;margin-top:14px}
 .notice.err{border-color:var(--red)}
 
+/* ---------- categorie ---------- */
+.cats{display:flex;gap:10px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{--c:#f2f2f2;--cd:#c9c9c9;--t:#1d1d1d;border:0;cursor:pointer;font-weight:800;font-size:14px;color:var(--t);white-space:nowrap;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));border-radius:10px;padding:7px 12px;box-shadow:0 4px 0 var(--cd);margin-bottom:4px}
+.cat:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cd)}
+.cat b{display:inline-block;margin-left:6px;background:rgba(255,255,255,.75);color:#1d1d1d;border-radius:99px;padding:0 7px;font-size:12px}
+.cat.on{outline:3px solid #1d1d1d;outline-offset:2px}
+h2.catt{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin:34px 0 0}
+h2.catt .bigbrick{width:44px;height:22px;border-radius:4px;box-shadow:inset 0 -4px 0 var(--cd)}
+h2.catt .bigbrick::before{top:-6px;left:5px;right:5px;height:6px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,transparent 12px 22px)}
+h2.catt small{font-size:13px;background:var(--c);color:var(--t);padding:2px 9px;border-radius:99px}
+h2.catt i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--c) 40%,transparent)}
+h2.catt + .grid{margin-top:22px}
+
 /* ---------- ricerca ---------- */
 .search{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--blue);border-radius:14px;padding:0 14px;box-shadow:0 5px 0 var(--blue-d);margin-bottom:5px}
 .search input{flex:1;border:0;outline:none;padding:13px 0;font-size:18px;font-weight:700;background:transparent;min-width:0}
@@ -212,7 +227,8 @@ a{color:var(--blue);font-weight:800}
       </div>
     </div>
     <div id="coll-msg"></div>
-    <div class="grid" id="grid"></div>
+    <div class="cats" id="cats"></div>
+    <div id="grid"></div>
   </section>
 
   <!-- AGGIUNGI -->
@@ -461,10 +477,31 @@ function renderStats(){
   $('#stats').innerHTML = CFG && CFG.chiave ? `<div class="stat"><b>${SETS.length}</b>set</div>
     <div class="stat green"><b>${finiti}</b>finiti</div><div class="stat orange"><b>${pezzi.toLocaleString('it-IT')}</b>pezzi</div>` : '';
 }
+const NOMI_CAT = {'Super Heroes Marvel':'Marvel','Marvel Super Heroes':'Marvel','Super Heroes DC':'DC','DC Comics Super Heroes':'DC',
+  'DC Super Heroes':'DC','Creator Expert':'Icons','Creator 3-in-1':'Creator 3in1','Collectible Minifigures':'Minifigure','Duplo':'DUPLO','Ninjago':'NINJAGO'};
+const categoria = s => { const p = String(s.data.tema||'').split(' › ')[0].trim(); return p ? (NOMI_CAT[p] || p) : 'Altro'; };
+function gruppi(l){
+  const g = {}; for (const s of l) (g[categoria(s)] ||= []).push(s);
+  return Object.entries(g).sort((a,b) => (a[0]==='Altro') - (b[0]==='Altro') || a[0].localeCompare(b[0], 'it'));
+}
+let CATSEL = null, CATNOMI = [];
+function scegliCat(c){ CATSEL = c; renderCollection(); window.scrollTo({top:0, behavior:'smooth'}); }
+function cardHTML(s){
+  return `<div class="card studs" style="${cssColor(s.id)}" onclick="openSet('${esc(s.id)}')">
+      <div class="img" id="img-${esc(s.id)}">${s.img ? '' : '<div class="bigbrick"></div>'}<span class="badge">${esc(s.id)}</span></div>
+      <div class="body">
+        <div class="name">${esc(s.data.nome)}</div>
+        <div class="chips">${s.data.anno?`<span class="chip">📅 ${s.data.anno}</span>`:''}${s.data.pezzi?`<span class="chip">🧱 ${s.data.pezzi.toLocaleString('it-IT')}</span>`:''}<span class="chip">${s.pdfs.length?'📘 '+s.pdfs.length:'⚠︎ no PDF'}</span></div>
+        ${dots(pct(s))}
+      </div></div>`;
+}
+
 async function renderCollection(){
   renderStats();
   const f = fold($('#filtro').value.trim()), o = $('#ordine').value;
-  let l = SETS.filter(s => !f || fold([s.data.nome, s.id, s.data.tema||''].join(' ')).includes(f));
+  const tutti = SETS.filter(s => !f || fold([s.data.nome, s.id, s.data.tema||''].join(' ')).includes(f));
+  if (CATSEL && !SETS.some(s => categoria(s) === CATSEL)) CATSEL = null;
+  let l = CATSEL ? tutti.filter(s => categoria(s) === CATSEL) : tutti;
   l.sort((a,b) => o==='nome' ? a.data.nome.localeCompare(b.data.nome) : o==='anno' ? (b.data.anno||0)-(a.data.anno||0)
                  : o==='pezzi' ? (b.data.pezzi||0)-(a.data.pezzi||0) : String(b.data.aggiunto||'').localeCompare(String(a.data.aggiunto||'')));
   const errs = Object.values(STATI).filter(s => s.stato==='errore');
@@ -472,20 +509,25 @@ async function renderCollection(){
   const pend = Object.keys(PENDING).filter(n => !SETS.some(s=>s.id===n)).map(n => `
     <div class="card wait" style="${cssColor(n)}"><div class="img"><span class="spin"></span>Sto scaricando foto e istruzioni…<br><small>di solito 1–3 minuti</small></div>
     <div class="body"><div class="name">${esc((CAT && CAT.sets.find(c=>c.num===n)||{}).nome || n)}</div><div class="chips"><span class="chip">${esc(n)}</span></div></div></div>`).join('');
+  const cats = gruppi(SETS);
+  $('#cats').innerHTML = cats.length < 2 ? '' :
+    `<button class="cat ${CATSEL?'':'on'}" onclick="scegliCat(null)">Tutte<b>${SETS.length}</b></button>` +
+    cats.map(([c, xs], i) => `<button class="cat ${CATSEL===c?'on':''}" style="${cssColor(c)}" onclick="scegliCat(CATNOMI[${i}])">${esc(c)}<b>${xs.length}</b></button>`).join('');
+  CATNOMI = cats.map(c => c[0]);
+  document.querySelector('#v-collezione h1.title').textContent = CATSEL || 'La mia collezione';
   if (!SETS.length && !pend){
-    $('#grid').innerHTML = `<div class="panel empty" style="grid-column:1/-1"><div class="bigbrick" style="--c:var(--orange);--cd:var(--orange-d);margin:10px auto"></div>
+    $('#grid').innerHTML = `<div class="panel empty" style="margin-top:22px"><div class="bigbrick" style="--c:var(--orange);--cd:var(--orange-d);margin:10px auto"></div>
       <h2>La tua collezione è vuota</h2><p class="sub">Cerca il primo set per numero o per nome.</p>
       <button class="btn big" onclick="show('aggiungi')">＋ Aggiungi il primo set</button></div>`;
     return;
   }
-  $('#grid').innerHTML = pend + l.map(s => `
-    <div class="card studs" style="${cssColor(s.id)}" onclick="openSet('${esc(s.id)}')">
-      <div class="img" id="img-${esc(s.id)}">${s.img ? '' : '<div class="bigbrick"></div>'}<span class="badge">${esc(s.id)}</span></div>
-      <div class="body">
-        <div class="name">${esc(s.data.nome)}</div>
-        <div class="chips">${s.data.anno?`<span class="chip">📅 ${s.data.anno}</span>`:''}${s.data.pezzi?`<span class="chip">🧱 ${s.data.pezzi.toLocaleString('it-IT')}</span>`:''}<span class="chip">${s.pdfs.length?'📘 '+s.pdfs.length:'⚠︎ no PDF'}</span></div>
-        ${dots(pct(s))}
-      </div></div>`).join('');
+  let html = pend ? `<div class="grid">${pend}</div>` : '';
+  if (!l.length && f) html += `<div class="notice">Nessun set corrisponde a «${esc($('#filtro').value)}».</div>`;
+  else if (CATSEL) html += `<div class="grid">${l.map(cardHTML).join('')}</div>`;
+  else html += gruppi(l).map(([c, xs]) => `
+    <h2 class="catt" style="${cssColor(c)}"><span class="bigbrick"></span>${esc(c)}<small>${xs.length} set</small><i></i></h2>
+    <div class="grid">${xs.map(cardHTML).join('')}</div>`).join('');
+  $('#grid').innerHTML = html;
   for (const s of l) if (s.img) objURL(s.img).then(u => { const el = document.getElementById('img-'+s.id); if (el) el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); }).catch(()=>{});
 }
 async function dismissErr(n){

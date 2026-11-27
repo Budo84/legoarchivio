@@ -1,5 +1,5 @@
 // LegoArchivio - service worker: l'app funziona anche offline.
-const SHELL = 'lego-shell-v2';
+const SHELL = 'lego-shell-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png',
                'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs'];
 
