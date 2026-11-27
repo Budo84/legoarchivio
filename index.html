@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d01012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LegoArchivio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>LegoArchivio</title>
+<style>
+:root{
+  --red:#d01012; --red-d:#9a0b0d; --yellow:#ffcf00; --yellow-d:#c79e00; --blue:#006cb7; --blue-d:#004f86;
+  --green:#00852b; --green-d:#005c1e; --orange:#fe8a18; --orange-d:#c46400; --lime:#a6d81a; --lime-d:#7ba10f;
+  --cream:#fff8e3; --stud:#f6ebc8; --ink:#1d1d1d;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 50% 42%, #fffdf3 0 3px, transparent 4px) 0 0/34px 34px,
+    radial-gradient(circle at 50% 50%, var(--stud) 0 9px, transparent 10px) 0 0/34px 34px,
+    radial-gradient(circle at 50% 58%, #e9dcb2 0 9px, transparent 10px) 0 0/34px 34px,
+    var(--cream);
+  -webkit-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+.hidden{display:none!important}
+
+/* ---------- mattoncini ---------- */
+.btn{--c:var(--red);--cd:var(--red-d);--t:#fff;border:0;cursor:pointer;font-weight:800;color:var(--t);
+  background:linear-gradient(var(--c),var(--c)) padding-box;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));
+  border-radius:12px;padding:10px 16px;box-shadow:0 5px 0 var(--cd);transform:translateY(0);transition:transform .06s,box-shadow .06s;
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap;margin-bottom:5px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--cd)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn.yellow{--c:var(--yellow);--cd:var(--yellow-d);--t:#1d1d1d}
+.btn.blue{--c:var(--blue);--cd:var(--blue-d)}
+.btn.green{--c:var(--green);--cd:var(--green-d)}
+.btn.orange{--c:var(--orange);--cd:var(--orange-d);--t:#1d1d1d}
+.btn.white{--c:#f2f2f2;--cd:#c9c9c9;--t:#1d1d1d}
+.btn.dark{--c:#a80c0e;--cd:#6e0709}
+.studs{position:relative}
+.studs::before{content:"";position:absolute;top:-9px;left:14%;right:14%;height:10px;border-radius:4px 4px 0 0;
+  background:repeating-linear-gradient(90deg,var(--c) 0 22px,transparent 22px 44px);filter:brightness(1.06)}
+
+/* ---------- testata ---------- */
+header{position:sticky;top:0;z-index:10;padding:calc(10px + var(--safe-top)) 18px 12px;
+  background:
+    radial-gradient(circle at 50% 45%, #e0262a 0 7px, transparent 8px) 0 0/26px 26px,
+    radial-gradient(circle at 50% 55%, #a90d0f 0 7px, transparent 8px) 0 0/26px 26px,
+    var(--red);
+  box-shadow:0 4px 0 var(--red-d);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:24px;line-height:.9;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.logo small{display:block;color:var(--yellow)}
+.logo .pile{display:grid;gap:1px}
+.minibrick{height:12px;border-radius:2px;position:relative}
+.minibrick::before{content:"";position:absolute;top:-4px;left:3px;right:3px;height:4px;background:repeating-linear-gradient(90deg,currentColor 0 7px,transparent 7px 12px)}
+nav{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+nav .btn{--c:#b30d0f;--cd:#6e0709}
+nav .btn.on{--c:var(--yellow);--cd:var(--yellow-d);--t:#1d1d1d}
+.stats{display:flex;gap:10px;width:100%;margin-top:4px;overflow-x:auto}
+.stat{--c:var(--blue);--cd:var(--blue-d);color:#fff;border-radius:10px;padding:6px 12px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));box-shadow:0 4px 0 var(--cd);margin:8px 0 4px;white-space:nowrap}
+.stat b{font-size:18px;font-weight:900;margin-right:4px}
+.stat.green{--c:var(--green);--cd:var(--green-d)} .stat.orange{--c:var(--orange);--cd:var(--orange-d);color:#1d1d1d}
+
+main{max-width:1300px;margin:0 auto;padding:22px 18px calc(40px + var(--safe-bottom))}
+h1.title{font-size:34px;font-weight:900;color:var(--red);margin:6px 0 4px;text-shadow:0 3px 0 rgba(120,0,0,.15)}
+.sub{color:rgba(0,0,0,.55);font-weight:700;margin:0 0 18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* ---------- schede ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 20px;margin-top:22px}
+.card{--c:var(--red);--cd:var(--red-d);--t:#fff;position:relative;border:3px solid var(--c);border-radius:16px;background:#fff;
+  box-shadow:0 6px 0 var(--cd);cursor:pointer;transition:transform .12s;display:flex;flex-direction:column}
+.card:active{transform:translateY(3px);box-shadow:0 3px 0 var(--cd)}
+.card .img{height:160px;display:flex;align-items:center;justify-content:center;padding:12px;position:relative}
+.card .img img{max-width:100%;max-height:100%;object-fit:contain}
+.badge{position:absolute;top:9px;left:9px;background:var(--c);color:var(--t);font-weight:900;font-size:12px;padding:3px 9px;border-radius:99px}
+.card .body{background:color-mix(in srgb,var(--c) 18%,#fff);border-radius:0 0 12px 12px;padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card .name{font-weight:900;font-size:15px;line-height:1.2;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.88);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;color:rgba(0,0,0,.7)}
+.dots{display:flex;align-items:center;gap:4px;margin-top:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.1)}
+.dot.on{background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--c) 60%,#fff),var(--c));box-shadow:inset 0 0 0 1px var(--cd)}
+.dots span{font-size:11px;font-weight:900;color:rgba(0,0,0,.5);margin-left:4px}
+.bigbrick{width:90px;height:44px;border-radius:6px;background:var(--c);position:relative;box-shadow:inset 0 -6px 0 var(--cd)}
+.bigbrick::before{content:"";position:absolute;top:-10px;left:12px;right:12px;height:10px;background:repeating-linear-gradient(90deg,var(--c) 0 22px,transparent 22px 44px)}
+.wait .img{flex-direction:column;gap:10px;color:rgba(0,0,0,.55);font-weight:800;text-align:center;font-size:13px}
+
+.panel{background:#fff;border-radius:18px;border:3px solid var(--yellow);padding:22px;box-shadow:0 6px 0 var(--yellow-d)}
+.empty{text-align:center;padding:40px 20px}
+.empty h2{font-size:26px;font-weight:900;margin:12px 0 6px}
+.notice{background:#fff;border:3px solid var(--yellow);border-radius:14px;padding:12px 14px;font-weight:700;margin-top:14px}
+.notice.err{border-color:var(--red)}
+
+/* ---------- ricerca ---------- */
+.search{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--blue);border-radius:14px;padding:0 14px;box-shadow:0 5px 0 var(--blue-d);margin-bottom:5px}
+.search input{flex:1;border:0;outline:none;padding:13px 0;font-size:18px;font-weight:700;background:transparent;min-width:0}
+.search svg{flex:none}
+select.sel{border:3px solid #e6dcbc;border-radius:12px;padding:10px 12px;background:#fff;font-weight:800}
+
+/* ---------- dettaglio ---------- */
+.detail{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:30px;align-items:start}
+@media (max-width:760px){.detail{grid-template-columns:1fr}}
+.photo{--c:var(--red);--cd:var(--red-d);border:4px solid var(--c);border-radius:20px;background:#fff;box-shadow:0 7px 0 var(--cd);
+  aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+.photo img{max-width:100%;max-height:100%;object-fit:contain}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 10px}
+.fact{--c:var(--blue);--cd:var(--blue-d);color:#fff;border-radius:12px;padding:10px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));box-shadow:0 5px 0 var(--cd)}
+.fact b{display:block;font-size:22px;font-weight:900}
+.fact span{font-size:12px;font-weight:800;opacity:.9}
+.fact.green{--c:var(--green);--cd:var(--green-d)} .fact.orange{--c:var(--orange);--cd:var(--orange-d);color:#1d1d1d}
+h2.sec{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;margin:26px 0 12px}
+h2.sec i{--c:var(--blue);--cd:var(--blue-d);display:inline-flex;width:32px;height:26px;border-radius:7px;background:var(--c);box-shadow:0 3px 0 var(--cd);align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:14px}
+.pdfrow{--c:var(--orange);--cd:var(--orange-d);display:flex;align-items:center;gap:14px;background:#fff;border:3px solid color-mix(in srgb,var(--c) 70%,#fff);border-radius:16px;padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}
+.pdfrow .n{width:46px;height:38px;border-radius:8px;background:var(--c);box-shadow:0 3px 0 var(--cd);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;position:relative;flex:none;margin-top:6px}
+.pdfrow .n::before{content:"";position:absolute;top:-6px;left:6px;right:6px;height:6px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,transparent 12px 22px)}
+.pdfrow .t{flex:1;min-width:150px}
+.pdfrow .t b{display:block;font-size:16px}
+.pdfrow .t small{color:rgba(0,0,0,.55);font-weight:700}
+textarea.note{width:100%;min-height:90px;border:3px solid color-mix(in srgb,var(--green) 55%,#fff);border-radius:14px;padding:12px;background:#fff;resize:vertical;font-weight:600}
+.back{margin-bottom:16px}
+
+/* ---------- visualizzatore ---------- */
+#viewer{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--cream)}
+#viewer .top{padding:calc(8px + var(--safe-top)) 14px 8px;background:var(--yellow);box-shadow:0 4px 0 var(--yellow-d);display:flex;align-items:center;gap:10px;z-index:2}
+#viewer .top .tt{flex:1;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-x pan-y pinch-zoom}
+#stage canvas{background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.18);border-radius:6px}
+#stage .loading{position:absolute;font-weight:900;color:rgba(0,0,0,.5)}
+#viewer .bar{padding:12px 14px calc(12px + var(--safe-bottom));display:flex;align-items:center;gap:12px;
+  background:radial-gradient(circle at 50% 45%, #e0262a 0 6px, transparent 7px) 0 0/24px 24px,var(--red);box-shadow:0 -4px 0 var(--red-d)}
+#viewer .bar input[type=range]{flex:1;accent-color:var(--yellow);min-width:60px}
+.pg{color:#fff;background:var(--blue);box-shadow:0 4px 0 var(--blue-d);border-radius:10px;padding:8px 12px;font-weight:900;white-space:nowrap;margin-bottom:4px}
+
+/* ---------- varie ---------- */
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-bottom));transform:translateX(-50%);background:#1d1d1d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;max-width:92vw;display:none}
+.spin{width:22px;height:22px;border:4px solid var(--yellow);border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;display:inline-block}
+@keyframes s{to{transform:rotate(360deg)}}
+.form{display:grid;gap:14px;max-width:640px}
+.form label{font-weight:900;display:block;margin-bottom:5px}
+.form input,.form select{width:100%;padding:12px 14px;border:3px solid #e6dcbc;border-radius:12px;background:#fff;font-weight:700}
+.form p{margin:4px 0 0;font-size:13px;color:rgba(0,0,0,.6);font-weight:600}
+ol.steps{padding-left:22px;line-height:1.6;font-weight:600}
+ol.steps code{background:#f4efe0;padding:1px 6px;border-radius:6px}
+a{color:var(--blue);font-weight:800}
+@media (max-width:600px){h1.title{font-size:27px} .logo{font-size:20px} nav .btn{padding:8px 11px;font-size:14px} .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:26px 14px} .card .img{height:125px}}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="logo">
+    <div class="pile">
+      <div class="minibrick" style="width:26px;background:var(--yellow);color:var(--yellow);margin-left:-3px"></div>
+      <div class="minibrick" style="width:34px;background:#3d8de0;color:#3d8de0"></div>
+      <div class="minibrick" style="width:26px;background:#28a745;color:#28a745;margin-left:6px"></div>
+    </div>
+    <div>Lego<small>Archivio</small></div>
+  </div>
+  <nav id="nav">
+    <button class="btn on" data-v="collezione">🧱 I miei set</button>
+    <button class="btn" data-v="aggiungi">＋ Aggiungi</button>
+    <button class="btn" data-v="impostazioni">⚙︎</button>
+  </nav>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <!-- PRIMA CONFIGURAZIONE -->
+  <section id="v-setup" class="hidden">
+    <h1 class="title">Benvenuto in LegoArchivio!</h1>
+    <p class="sub">Collega l'app alla cartella LegoArchivio del tuo Google Drive. Si fa una volta sola per ogni dispositivo.</p>
+    <div class="panel">
+      <p style="font-weight:700;margin-top:0">Ti servono il <b>link dell'applicazione web</b> e la <b>chiave</b> dello script LegoArchivio che hai configurato su script.google.com (vedi la guida LEGGIMI).</p>
+      <div class="form">
+        <div><label>Link dell'applicazione web</label><input id="s-url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div><label>Chiave</label><input id="s-key" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="la chiave mostrata nel registro dello script">
+          <p>La chiave resta salvata solo su questo dispositivo. Chi la conosce può accedere al tuo Google Drive: non condividerla.</p></div>
+        <div><button class="btn big" id="s-go">Collega</button></div>
+        <div id="s-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLEZIONE -->
+  <section id="v-collezione" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div>
+        <h1 class="title">La mia collezione</h1>
+        <p class="sub" style="margin:0">Tocca un set per vedere le istruzioni e continuare a montarlo.</p>
+      </div>
+      <div class="row">
+        <div class="search" style="min-width:200px;border-color:#e6dcbc;box-shadow:0 5px 0 #d2c592">
+          <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" stroke="#888" stroke-width="3" fill="none"/><path d="M15 15l6 6" stroke="#888" stroke-width="3" stroke-linecap="round"/></svg>
+          <input id="filtro" placeholder="Filtra…" style="font-size:16px;padding:10px 0">
+        </div>
+        <select class="sel" id="ordine">
+          <option value="aggiunto">Recenti</option><option value="nome">Nome</option>
+          <option value="anno">Anno</option><option value="pezzi">Pezzi</option>
+        </select>
+        <button class="btn white" id="refresh" title="Aggiorna">⟳</button>
+      </div>
+    </div>
+    <div id="coll-msg"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- AGGIUNGI -->
+  <section id="v-aggiungi" class="hidden">
+    <h1 class="title" style="color:var(--blue)">Aggiungi un set</h1>
+    <p class="sub">Scrivi il numero che trovi sulla scatola o il nome (in inglese): foto e istruzioni finiscono nel tuo Google Drive.</p>
+    <form class="row" id="cercaForm">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" stroke="#006cb7" stroke-width="3" fill="none"/><path d="M15 15l6 6" stroke="#006cb7" stroke-width="3" stroke-linecap="round"/></svg>
+        <input id="q" placeholder="Es. 75192 oppure Millennium Falcon" autocomplete="off" enterkeyhint="search">
+      </div>
+      <button class="btn big" type="submit">Cerca</button>
+    </form>
+    <div id="add-msg"></div>
+    <div class="grid" id="risultati"></div>
+  </section>
+
+  <!-- DETTAGLIO -->
+  <section id="v-dettaglio" class="hidden"></section>
+
+  <!-- IMPOSTAZIONI -->
+  <section id="v-impostazioni" class="hidden">
+    <h1 class="title">Impostazioni</h1>
+    <div class="panel form" style="max-width:none">
+      <div><label>Collegato a</label><div id="i-repo" style="font-weight:800"></div></div>
+      <div><label>Lingua delle istruzioni LEGO</label>
+        <select id="i-lingua">
+          <option value="it-it">Italiano</option><option value="en-us">English (US)</option><option value="en-gb">English (UK)</option>
+          <option value="de-de">Deutsch</option><option value="fr-fr">Français</option><option value="es-es">Español</option>
+        </select></div>
+      <div><label>Catalogo dei set</label><div id="i-cat" style="font-weight:700"></div>
+        <p>Nomi, anni, pezzi, temi e foto: catalogo pubblico di <a href="https://rebrickable.com" target="_blank" rel="noopener">Rebrickable</a>, aggiornato ogni lunedì dallo script. Istruzioni: LEGO.com.</p></div>
+      <div class="row">
+        <button class="btn blue" id="i-cat-go">Aggiorna catalogo</button>
+        <button class="btn white" id="i-cache">Svuota cache del dispositivo</button>
+        <button class="btn" id="i-logout">Scollega questo dispositivo</button>
+      </div>
+      <p>Le istruzioni che apri restano salvate sul dispositivo e si possono sfogliare anche senza internet.</p>
+    </div>
+  </section>
+</main>
+
+<!-- VISUALIZZATORE -->
+<div id="viewer" class="hidden">
+  <div class="top">
+    <button class="btn" id="v-close" style="margin:0 0 4px">← Indietro</button>
+    <div class="tt" id="v-title"></div>
+    <button class="btn white" id="v-zoomout" style="margin:0 0 4px">−</button>
+    <button class="btn white" id="v-zoomin" style="margin:0 0 4px">＋</button>
+  </div>
+  <div id="stage"><div class="loading" id="v-loading"><span class="spin"></span></div><canvas id="cv"></canvas></div>
+  <div class="bar">
+    <button class="btn dark" id="v-first">⇤</button>
+    <button class="btn yellow big" id="v-prev">‹</button>
+    <input type="range" id="v-range" min="1" value="1">
+    <div class="pg" id="v-pg"></div>
+    <button class="btn yellow big" id="v-next">›</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as pdfjsLib from './lib/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.mjs';
+window.pdfjsLib = pdfjsLib;
+if (window._pdfReady) window._pdfReady(pdfjsLib);
+</script>
+<script>
+"use strict";
+const pdfReady = new Promise(r => { window._pdfReady = r; if (window.pdfjsLib) r(window.pdfjsLib); });
+/* ==================== utilità ==================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PALETTE = [['#d01012','#9a0b0d','#fff'],['#006cb7','#004f86','#fff'],['#ffcf00','#c79e00','#1d1d1d'],
+                 ['#00852b','#005c1e','#fff'],['#fe8a18','#c46400','#1d1d1d'],['#a6d81a','#7ba10f','#1d1d1d']];
+const colorFor = s => PALETTE[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0) % PALETTE.length];
+const cssColor = s => { const [c,cd,t] = colorFor(s); return `--c:${c};--cd:${cd};--t:${t}`; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m, ms=3500){ const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+function normNum(s){ s=String(s).trim(); return /^\d{3,7}$/.test(s) ? s+'-1' : s; }
+const baseNum = s => String(s).split('-')[0];
+const isNum = s => /^\d{3,7}(-\d+)?$/.test(String(s).trim());
+const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function dots(v, n=10){ const f=Math.round(v*n); let h=''; for(let i=0;i<n;i++) h+=`<i class="dot ${i<f?'on':''}"></i>`; return `<div class="dots">${h}<span>${Math.round(v*100)}%</span></div>`; }
+function b64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(bin); }
+function ls(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ==================== Google Drive ==================== */
+let CFG = ls('lego.cfg') || null;      // {url, chiave, lingua}
+let TOK = null;                         // {token, scade, root, sets, stato}
+
+/** Chiamata allo script Google (Apps Script) */
+async function script(azione, extra={}){
+  let r;
+  try {
+    r = await fetch(CFG.url, { method:'POST', redirect:'follow', cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({azione, chiave: CFG.chiave, ...extra}) });
+  } catch(e){ throw new Error('Script Google non raggiungibile (sei online? il link è corretto?)'); }
+  let j; try { j = await r.json(); } catch(e){ throw new Error('Risposta non valida dallo script: controlla di aver pubblicato l\'applicazione web con accesso «Chiunque».'); }
+  if (j.errore) throw new Error(j.errore);
+  return j;
+}
+async function token(){
+  if (TOK && TOK.scade - Date.now() > 60000) return TOK;
+  TOK = await script('token'); return TOK;
+}
+/** Richiesta alle API di Google Drive con l'accesso temporaneo */
+async function drive(url, opts={}, retry=true){
+  const t = await token();
+  const r = await fetch(url, { ...opts, cache:'no-store', headers:{ 'Authorization':'Bearer '+t.token, ...(opts.headers||{}) } });
+  if (r.status === 401 && retry){ TOK = null; return drive(url, opts, false); }
+  if (!r.ok){ let m=''; try{ m=(await r.json()).error.message; }catch(e){} const err = new Error(`Google Drive ${r.status}: ${m}`); err.status=r.status; throw err; }
+  return r;
+}
+const FOLDER = 'application/vnd.google-apps.folder';
+async function children(parentIds){
+  const out = [];
+  for (let i=0; i<parentIds.length; i+=40){
+    const q = '(' + parentIds.slice(i,i+40).map(id => `'${id}' in parents`).join(' or ') + ') and trashed=false';
+    let pageToken = '';
+    do {
+      const u = new URL('https://www.googleapis.com/drive/v3/files');
+      u.searchParams.set('q', q); u.searchParams.set('pageSize','1000');
+      u.searchParams.set('fields','nextPageToken,files(id,name,mimeType,md5Checksum,size,parents,modifiedTime)');
+      if (pageToken) u.searchParams.set('pageToken', pageToken);
+      const j = await (await drive(u.toString())).json();
+      out.push(...j.files); pageToken = j.nextPageToken;
+    } while (pageToken);
+  }
+  return out;
+}
+const fkey = f => f.md5Checksum || (f.id + '@' + f.modifiedTime);
+
+/* cache dei file sul dispositivo (chiave = impronta del contenuto) */
+const BLOBS = 'lego-blobs-v2';
+async function blob(f){
+  const key = new Request('/__blob/' + encodeURIComponent(fkey(f)));
+  const get = async () => (await drive(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).blob();
+  try { const c = await caches.open(BLOBS); const hit = await c.match(key); if (hit) return await hit.blob();
+        const b = await get(); await c.put(key, new Response(b)); return b; }
+  catch(e){ if (e.status) throw e; return get(); }
+}
+async function json(f){ return JSON.parse(await (await blob(f)).text()); }
+const urls = new Map();
+async function objURL(f){ const k = fkey(f); if (urls.has(k)) return urls.get(k); const u = URL.createObjectURL(await blob(f)); urls.set(k, u); return u; }
+
+/* ==================== stato ==================== */
+let SETS = [];          // set nella collezione
+let STATI = {};         // esiti delle richieste (errori)
+let CAT = null;         // catalogo
+let CATFILE = null;     // file catalogo.json su Drive
+let PENDING = ls('lego.pending') || {};   // set in preparazione {num: timestamp}
+let CUR = null;         // set aperto
+
+async function sync(){
+  const t = await token();
+  const [rootFiles, setFolders, statoFiles] = await Promise.all([children([t.root]), children([t.sets]), children([t.stato])]);
+  CATFILE = rootFiles.find(f => f.name === 'catalogo.json') || null;
+  const cartelle = setFolders.filter(f => f.mimeType === FOLDER);
+  const byId = {};
+  for (const c of cartelle) byId[c.id] = { id: c.name, folderId: c.id, pdfs: [] };
+  const dentro = cartelle.length ? await children(cartelle.map(c => c.id)) : [];
+  const istr = {};
+  for (const f of dentro){
+    const s = byId[f.parents[0]]; if (!s) continue;
+    if (f.mimeType === FOLDER && f.name === 'istruzioni') istr[f.id] = s;
+    else if (f.name === 'info.json') s.info = f;
+    else if (f.name === 'utente.json') s.utente = f;
+    else if (/^immagine\./.test(f.name)) s.img = f;
+  }
+  const pdf = Object.keys(istr).length ? await children(Object.keys(istr)) : [];
+  for (const f of pdf){ if (/\.pdf$/i.test(f.name)) istr[f.parents[0]].pdfs.push(f); }
+  const out = [];
+  await Promise.all(Object.values(byId).filter(s => s.info).map(async s => {
+    try {
+      s.data = await json(s.info);
+      s.user = s.utente ? await json(s.utente) : {};
+      // compatibilità con versioni precedenti dell'app Mac (note nel file info.json)
+      if (!s.utente && (s.data.note || s.data.progresso)) s.user = { note: s.data.note || '', progresso: s.data.progresso || {} };
+      s.pdfs.sort((a,b) => a.name.localeCompare(b.name));
+      out.push(s);
+    } catch(e){ console.warn(e); }
+  }));
+  SETS = out;
+  STATI = {};
+  await Promise.all(statoFiles.filter(f => /\.json$/.test(f.name)).map(async f => {
+    try { STATI[f.name.replace(/\.json$/,'')] = { ...(await json(f)), _file: f }; } catch(_){} }));
+  for (const num of Object.keys(PENDING)){
+    if (SETS.some(s => s.id === num)) { delete PENDING[num]; toast(`✓ ${SETS.find(s=>s.id===num).data.nome} è pronto!`); }
+    else if (STATI[num] && STATI[num].quando && Date.parse(STATI[num].quando) > PENDING[num] - 60000) { delete PENDING[num]; }
+    else if (Date.now() - PENDING[num] > 20*60000) delete PENDING[num];
+  }
+  ls('lego.pending', PENDING);
+}
+
+async function loadCatalog(){
+  if (!CATFILE) return null;
+  if (CAT && CAT.key === fkey(CATFILE)) return CAT;
+  const c = await json(CATFILE);
+  const idx = c.sets.map(r => ({ num:r[0], nome:r[1], anno:r[2], pezzi:r[3], tema:r[4], img:r[5], f: fold(r[1]+' '+r[0]) }));
+  CAT = { key: fkey(CATFILE), temi: c.temi, sets: idx, aggiornato: c.aggiornato };
+  return CAT;
+}
+
+/** Scrive sets/<num>/utente.json (note e progressi) */
+async function scriviUtente(s){
+  const body = JSON.stringify(s.user, null, 2);
+  let r;
+  if (s.utente){
+    r = await drive(`https://www.googleapis.com/upload/drive/v3/files/${s.utente.id}?uploadType=media&fields=id,md5Checksum,modifiedTime,parents`,
+                    { method:'PATCH', headers:{'Content-Type':'application/json'}, body });
+  } else {
+    const b = 'lego' + Date.now();
+    const meta = JSON.stringify({ name:'utente.json', parents:[s.folderId], mimeType:'application/json' });
+    r = await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,md5Checksum,modifiedTime,parents',
+      { method:'POST', headers:{'Content-Type':'multipart/related; boundary='+b},
+        body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--` });
+  }
+  s.utente = await r.json();
+}
+async function cestina(fileId){
+  await drive(`https://www.googleapis.com/drive/v3/files/${fileId}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({trashed:true}) });
+}
+
+const pct = s => { let f=0,t=0; for (const p of s.pdfs){ const x=(s.user.progresso||{})[p.name]; if (x && x.totale){ f+=x.pagina; t+=x.totale; } } return t ? f/t : 0; };
+
+/* ==================== navigazione ==================== */
+let VIEW = 'collezione';
+function show(v){
+  VIEW = v;
+  for (const s of ['setup','collezione','aggiungi','dettaglio','impostazioni']) $('#v-'+s).classList.toggle('hidden', s!==v);
+  document.querySelectorAll('#nav .btn').forEach(b => b.classList.toggle('on', b.dataset.v===v || (v==='dettaglio' && b.dataset.v==='collezione')));
+  $('#nav').classList.toggle('hidden', v==='setup');
+  window.scrollTo(0,0);
+  if (v==='impostazioni') renderSettings();
+  if (v==='aggiungi') setTimeout(()=>$('#q').focus(), 50);
+}
+document.querySelectorAll('#nav .btn').forEach(b => b.onclick = () => { show(b.dataset.v); if (b.dataset.v==='collezione') renderCollection(); });
+window.addEventListener('popstate', () => { if (!$('#viewer').classList.contains('hidden')) closeViewer(true); else if (VIEW==='dettaglio') { show('collezione'); renderCollection(); } });
+
+/* ==================== collezione ==================== */
+function renderStats(){
+  const pezzi = SETS.reduce((a,s)=>a+(s.data.pezzi||0),0);
+  const finiti = SETS.filter(s => pct(s) >= .999).length;
+  $('#stats').innerHTML = CFG && CFG.chiave ? `<div class="stat"><b>${SETS.length}</b>set</div>
+    <div class="stat green"><b>${finiti}</b>finiti</div><div class="stat orange"><b>${pezzi.toLocaleString('it-IT')}</b>pezzi</div>` : '';
+}
+async function renderCollection(){
+  renderStats();
+  const f = fold($('#filtro').value.trim()), o = $('#ordine').value;
+  let l = SETS.filter(s => !f || fold([s.data.nome, s.id, s.data.tema||''].join(' ')).includes(f));
+  l.sort((a,b) => o==='nome' ? a.data.nome.localeCompare(b.data.nome) : o==='anno' ? (b.data.anno||0)-(a.data.anno||0)
+                 : o==='pezzi' ? (b.data.pezzi||0)-(a.data.pezzi||0) : String(b.data.aggiunto||'').localeCompare(String(a.data.aggiunto||'')));
+  const errs = Object.values(STATI).filter(s => s.stato==='errore');
+  $('#coll-msg').innerHTML = errs.map(e => `<div class="notice err">⚠︎ ${esc(e.messaggio)} <button class="btn white" style="margin:0 0 0 8px;padding:4px 10px" onclick="dismissErr('${esc(e.set_num)}')">OK</button></div>`).join('');
+  const pend = Object.keys(PENDING).filter(n => !SETS.some(s=>s.id===n)).map(n => `
+    <div class="card wait" style="${cssColor(n)}"><div class="img"><span class="spin"></span>Sto scaricando foto e istruzioni…<br><small>di solito 1–3 minuti</small></div>
+    <div class="body"><div class="name">${esc((CAT && CAT.sets.find(c=>c.num===n)||{}).nome || n)}</div><div class="chips"><span class="chip">${esc(n)}</span></div></div></div>`).join('');
+  if (!SETS.length && !pend){
+    $('#grid').innerHTML = `<div class="panel empty" style="grid-column:1/-1"><div class="bigbrick" style="--c:var(--orange);--cd:var(--orange-d);margin:10px auto"></div>
+      <h2>La tua collezione è vuota</h2><p class="sub">Cerca il primo set per numero o per nome.</p>
+      <button class="btn big" onclick="show('aggiungi')">＋ Aggiungi il primo set</button></div>`;
+    return;
+  }
+  $('#grid').innerHTML = pend + l.map(s => `
+    <div class="card studs" style="${cssColor(s.id)}" onclick="openSet('${esc(s.id)}')">
+      <div class="img" id="img-${esc(s.id)}">${s.img ? '' : '<div class="bigbrick"></div>'}<span class="badge">${esc(s.id)}</span></div>
+      <div class="body">
+        <div class="name">${esc(s.data.nome)}</div>
+        <div class="chips">${s.data.anno?`<span class="chip">📅 ${s.data.anno}</span>`:''}${s.data.pezzi?`<span class="chip">🧱 ${s.data.pezzi.toLocaleString('it-IT')}</span>`:''}<span class="chip">${s.pdfs.length?'📘 '+s.pdfs.length:'⚠︎ no PDF'}</span></div>
+        ${dots(pct(s))}
+      </div></div>`).join('');
+  for (const s of l) if (s.img) objURL(s.img).then(u => { const el = document.getElementById('img-'+s.id); if (el) el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); }).catch(()=>{});
+}
+async function dismissErr(n){
+  const st = STATI[n]; delete STATI[n]; renderCollection();
+  if (st && st._file) cestina(st._file.id).catch(()=>{});
+}
+$('#filtro').oninput = renderCollection; $('#ordine').onchange = renderCollection;
+$('#refresh').onclick = () => refresh(true);
+
+let polling = null;
+async function refresh(manual){
+  try { await sync(); if (VIEW==='collezione') renderCollection(); else renderStats(); if (manual) toast('Aggiornato'); }
+  catch(e){ $('#coll-msg').innerHTML = `<div class="notice err">Non riesco a collegarmi a Google Drive: ${esc(e.message)}. Se sei offline puoi comunque aprire le istruzioni già scaricate.</div>`; }
+  clearTimeout(polling);
+  polling = setTimeout(() => refresh(false), Object.keys(PENDING).length ? 15000 : 120000);
+}
+
+/* ==================== aggiungi ==================== */
+$('#cercaForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  $('#add-msg').innerHTML = ''; $('#risultati').innerHTML = `<div style="grid-column:1/-1;text-align:center"><span class="spin"></span></div>`;
+  const cat = await loadCatalog().catch(() => null);
+  let res = [];
+  if (cat){
+    if (isNum(q)) res = cat.sets.filter(c => baseNum(c.num) === baseNum(q));
+    else { const w = fold(q).split(/\s+/).filter(Boolean); res = cat.sets.filter(c => w.every(x => c.f.includes(x))).sort((a,b)=>(b.anno||0)-(a.anno||0)); }
+  } else {
+    $('#add-msg').innerHTML = `<div class="notice">Il catalogo è in preparazione nel tuo Google Drive (serve qualche minuto la prima volta). Intanto puoi aggiungere un set scrivendo il suo numero.</div>`;
+    if (isNum(q)) res = [{num:normNum(q), nome:'Set '+normNum(q)}];
+  }
+  const tot = res.length; res = res.slice(0, 60);
+  if (!res.length) $('#add-msg').innerHTML = `<div class="notice">Nessun set trovato con «${esc(q)}». I nomi sono in inglese: prova per esempio «Falcon», «Castle», «Hogwarts».</div>`;
+  else if (tot > 60) $('#add-msg').innerHTML = `<div class="notice">Trovati ${tot} set: ti mostro i 60 più recenti. Aggiungi qualche parola per restringere.</div>`;
+  $('#risultati').innerHTML = res.map(c => {
+    const have = SETS.some(s=>s.id===c.num), pend = PENDING[c.num];
+    return `<div class="card studs" style="${cssColor(c.num)};cursor:default">
+      <div class="img">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'bigbrick'}))">`:'<div class="bigbrick"></div>'}<span class="badge">${esc(c.num)}</span></div>
+      <div class="body"><div class="name">${esc(c.nome)}</div>
+        <div class="chips">${c.anno?`<span class="chip">📅 ${c.anno}</span>`:''}${c.pezzi?`<span class="chip">🧱 ${c.pezzi.toLocaleString('it-IT')}</span>`:''}</div>
+        <button class="btn ${have?'white':''}" ${have||pend?'disabled':''} onclick="addSet(this,'${esc(c.num)}')">${have?'✓ Nella collezione':pend?'In preparazione…':'＋ Aggiungi'}</button>
+      </div></div>`; }).join('');
+};
+async function addSet(btn, num){
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:3px"></span> Invio…';
+  try {
+    await script('aggiungi', {set_num: num, lingua: CFG.lingua || 'it-it'});
+    PENDING[num] = Date.now(); ls('lego.pending', PENDING);
+    btn.textContent = 'In preparazione…';
+    toast('Richiesta inviata: Google sta scaricando foto e istruzioni nel tuo Drive (1–3 minuti).', 5000);
+    refresh(false);
+  } catch(e){ btn.disabled=false; btn.textContent='Riprova'; toast('Errore: '+e.message, 6000); }
+}
+
+/* ==================== dettaglio ==================== */
+async function openSet(id, push=true){
+  const s = SETS.find(x => x.id===id); if (!s) return; CUR = s;
+  if (push) history.pushState({d:id}, '');
+  const [c,cd] = colorFor(id);
+  const prog = s.user.progresso || {};
+  const pdfRows = s.pdfs.map((p,i) => {
+    const name = p.name, x = prog[name], [pc,pcd] = PALETTE[(i+4)%PALETTE.length];
+    const v = x && x.totale ? x.pagina/x.totale : 0;
+    return `<div class="pdfrow" style="--c:${pc};--cd:${pcd}">
+      <div class="n">${i+1}</div>
+      <div class="t"><b>Libretto ${i+1}</b><small>${((+p.size||0)/1048576).toFixed(1)} MB${x&&x.totale?` · pagina ${x.pagina} di ${x.totale}`:''}</small>${dots(v)}</div>
+      <button class="btn yellow big" onclick="openViewer(${i})">🔨 ${x && x.pagina>1 ? 'Continua' : 'Costruisci'}</button></div>`;
+  }).join('');
+  $('#v-dettaglio').innerHTML = `
+    <button class="btn white back" onclick="history.back()">← I miei set</button>
+    <div class="detail">
+      <div class="photo studs" style="--c:${c};--cd:${cd}" id="d-photo"><div class="bigbrick"></div></div>
+      <div>
+        <div class="row" style="gap:8px"><span class="badge" style="position:static;--c:${c};background:${c};color:${colorFor(id)[2]}">${esc(id)}</span>
+          ${s.data.tema?`<b style="color:rgba(0,0,0,.55)">${esc(s.data.tema)}</b>`:''}</div>
+        <h1 style="font-size:34px;font-weight:900;margin:10px 0 0;line-height:1.1">${esc(s.data.nome)}</h1>
+        <div class="facts">
+          <div class="fact"><b>${s.data.anno||'—'}</b><span>Anno</span></div>
+          <div class="fact green"><b>${s.data.pezzi?s.data.pezzi.toLocaleString('it-IT'):'—'}</b><span>Pezzi</span></div>
+          <div class="fact orange"><b>${Math.round(pct(s)*100)}%</b><span>Montato</span></div>
+        </div>
+        <div style="--c:${c};--cd:${cd}">${dots(pct(s),12)}</div>
+      </div>
+    </div>
+    <h2 class="sec"><i>📘</i>Istruzioni di montaggio</h2>
+    ${s.pdfs.length ? pdfRows : `<div class="notice">LEGO.com non ha fornito istruzioni PDF per questo set.
+      ${s.data.pagina_istruzioni?`<a href="${esc(s.data.pagina_istruzioni)}" target="_blank" rel="noopener">Apri la pagina ufficiale</a>`:''}</div>`}
+    ${s.data.pdf_non_scaricati && s.data.pdf_non_scaricati.length ? `<div class="notice">Alcuni libretti non sono stati salvati nel Drive (oltre 50 MB o non scaricabili; dal Mac l'app LegoArchivio li può scaricare):
+      ${s.data.pdf_non_scaricati.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i+1}</a>`).join(' · ')}</div>`:''}
+    <h2 class="sec"><i style="--c:var(--green);--cd:var(--green-d)">✎</i>Note</h2>
+    <textarea class="note" id="d-note" placeholder="Es. dove è conservato, pezzi mancanti, data di acquisto…">${esc(s.user.note||'')}</textarea>
+    <div class="row" style="margin-top:18px">
+      <button class="btn green" id="d-redo">⟳ Riscarica</button>
+      <a class="btn orange" style="text-decoration:none" href="${esc(s.data.rebrickable_url||'https://rebrickable.com/sets/'+id+'/')}" target="_blank" rel="noopener">Rebrickable</a>
+      <span style="flex:1"></span>
+      <button class="btn" id="d-del">🗑 Rimuovi</button>
+    </div>`;
+  if (push) show('dettaglio');
+  if (s.img) objURL(s.img).then(u => { $('#d-photo').innerHTML = `<img src="${u}" alt="">`; }).catch(()=>{});
+  let t; $('#d-note').oninput = e => { clearTimeout(t); const v=e.target.value; t=setTimeout(()=>saveUser(s, u => { u.note = v; }).then(()=>toast('Note salvate',1500)), 1500); };
+  $('#d-redo').onclick = async () => { try { await script('aggiungi', {set_num: id, lingua: CFG.lingua || 'it-it'}); toast('Riscarico in corso (1–3 minuti).', 5000); } catch(e){ toast('Errore: '+e.message,6000); } };
+  $('#d-del').onclick = async () => {
+    if (!confirm(`Rimuovere «${s.data.nome}» dalla collezione?\nLa cartella del set verrà spostata nel Cestino di Google Drive (recuperabile per 30 giorni).`)) return;
+    try { await cestina(s.folderId); SETS = SETS.filter(x=>x.id!==id); toast('Set spostato nel Cestino di Drive'); history.back(); }
+    catch(e){ toast('Errore: '+e.message, 6000); }
+  };
+}
+
+/* note e progressi: sets/<num>/utente.json */
+let saving = Promise.resolve();
+function saveUser(s, change){
+  change(s.user);
+  saving = saving.then(() => scriviUtente(s))
+    .catch(e => toast('Non salvato su Google Drive (sei offline?). Riprovo al prossimo cambio pagina.', 4000));
+  return saving;
+}
+
+/* ==================== visualizzatore ==================== */
+let PDF=null, PAG=1, PFILE=null, ZOOM=0, rt=null, ptimer=null;
+async function openViewer(i){
+  const s = CUR, p = s.pdfs[i]; PFILE = p.name;
+  $('#v-title').textContent = `${s.data.nome} — Libretto ${i+1}`;
+  $('#viewer').classList.remove('hidden'); $('#v-loading').classList.remove('hidden');
+  const cv = $('#cv'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  history.pushState({v:1}, '');
+  try {
+    const pdfjsLib = await Promise.race([pdfReady, sleep(15000).then(() => { throw new Error('Visualizzatore non caricato: ricarica l\'app.'); })]);
+    const data = await (await blob(p)).arrayBuffer();
+    PDF = await pdfjsLib.getDocument({data}).promise;
+    $('#v-range').max = PDF.numPages;
+    const x = (s.user.progresso||{})[PFILE];
+    ZOOM = 0; await goPage(x && x.pagina ? Math.min(x.pagina, PDF.numPages) : 1);
+  } catch(e){ toast('Errore: '+e.message, 6000); closeViewer(); }
+}
+function closeViewer(fromPop){
+  if (!fromPop) { history.back(); return; }     // il resto lo fa l'evento popstate
+  $('#viewer').classList.add('hidden'); PDF = null;
+  if (CUR) openSet(CUR.id, false);              // aggiorna i progressi nella scheda
+}
+async function goPage(n){
+  if (!PDF) return;
+  PAG = Math.max(1, Math.min(PDF.numPages, n));
+  const page = await PDF.getPage(PAG), st = $('#stage'), base = page.getViewport({scale:1});
+  const fit = Math.min((st.clientWidth-16)/base.width, (st.clientHeight-16)/base.height) * Math.pow(1.3, ZOOM);
+  const dpr = Math.min(window.devicePixelRatio||1, 3), vp = page.getViewport({scale: fit*dpr}), cv = $('#cv');
+  cv.width = vp.width; cv.height = vp.height; cv.style.width = (vp.width/dpr)+'px'; cv.style.height = (vp.height/dpr)+'px';
+  if (rt) { try{ rt.cancel(); }catch(e){} }
+  rt = page.render({canvasContext: cv.getContext('2d'), viewport: vp});
+  try { await rt.promise; } catch(e){ return; }
+  $('#v-loading').classList.add('hidden');
+  $('#v-range').value = PAG; $('#v-pg').textContent = `${PAG} / ${PDF.numPages}`;
+  $('#v-prev').disabled = PAG<=1; $('#v-next').disabled = PAG>=PDF.numPages;
+  const s = CUR, file = PFILE, tot = PDF.numPages, pg = PAG;
+  s.user.progresso = s.user.progresso || {}; s.user.progresso[file] = {pagina:pg, totale:tot};
+  clearTimeout(ptimer); ptimer = setTimeout(() => saveUser(s, u => { u.progresso[file] = {pagina:pg, totale:tot}; }), 4000);
+}
+$('#v-close').onclick = () => closeViewer();
+$('#v-prev').onclick = () => goPage(PAG-1);
+$('#v-next').onclick = () => goPage(PAG+1);
+$('#v-first').onclick = () => goPage(1);
+$('#v-range').oninput = e => goPage(+e.target.value);
+$('#v-zoomin').onclick = () => { ZOOM++; goPage(PAG); };
+$('#v-zoomout').onclick = () => { ZOOM--; goPage(PAG); };
+document.addEventListener('keydown', e => {
+  if ($('#viewer').classList.contains('hidden')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); goPage(PAG+1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); goPage(PAG-1); }
+  if (e.key==='Escape') closeViewer();
+});
+let tx=null, ty=null;
+$('#stage').addEventListener('touchstart', e => { if (e.touches.length===1){ tx=e.touches[0].clientX; ty=e.touches[0].clientY; } else tx=null; }, {passive:true});
+$('#stage').addEventListener('touchend', e => { if (tx===null || ZOOM>0) return; const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if (Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) goPage(PAG + (dx<0?1:-1)); tx=null; }, {passive:true});
+window.addEventListener('resize', () => { if (PDF) goPage(PAG); });
+
+/* ==================== impostazioni ==================== */
+function renderSettings(){
+  $('#i-repo').innerHTML = TOK ? `<a href="https://drive.google.com/drive/folders/${esc(TOK.root)}" target="_blank" rel="noopener">Google Drive › LegoArchivio</a>` : 'Google Drive › LegoArchivio';
+  $('#i-lingua').value = CFG.lingua || 'it-it';
+  $('#i-cat').textContent = CAT ? `${CAT.sets.length.toLocaleString('it-IT')} set · aggiornato il ${new Date(CAT.aggiornato).toLocaleDateString('it-IT')}`
+                                : (CATFILE ? 'Presente (si carica alla prima ricerca)' : 'Non ancora pronto');
+}
+$('#i-lingua').onchange = e => { CFG.lingua = e.target.value; ls('lego.cfg', CFG); toast('Lingua salvata'); };
+$('#i-cat-go').onclick = async () => { try { await script('catalogo'); toast('Aggiornamento del catalogo avviato (1–2 minuti).'); } catch(e){ toast('Errore: '+e.message,6000); } };
+$('#i-cache').onclick = async () => { await caches.delete(BLOBS); urls.clear(); toast('Cache svuotata'); };
+$('#i-logout').onclick = () => { if (!confirm('Scollegare questo dispositivo? I dati restano nel tuo Google Drive.')) return; localStorage.removeItem('lego.cfg'); location.reload(); };
+
+/* ==================== prima configurazione ==================== */
+$('#s-go').onclick = async () => {
+  const url = $('#s-url').value.trim(), chiave = $('#s-key').value.trim();
+  const msg = m => $('#s-msg').innerHTML = m;
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return msg('<div class="notice err">Il link deve essere quello dell\'applicazione web: inizia con https://script.google.com/macros/s/ e finisce con /exec.</div>');
+  if (!chiave) return msg('<div class="notice err">Incolla la chiave che trovi nel registro dello script.</div>');
+  CFG = { url, chiave, lingua: 'it-it' }; TOK = null;
+  $('#s-go').disabled = true;
+  try {
+    msg('<div class="notice"><span class="spin"></span> Mi collego al tuo Google Drive…</div>');
+    await token();
+    await children([TOK.root]);
+    ls('lego.cfg', CFG);
+    toast('Collegato! 🎉', 3000);
+    start();
+  } catch(e){
+    msg(`<div class="notice err">${esc(e.message)}</div>`);
+    CFG = null; ls('lego.cfg', null);
+  }
+  $('#s-go').disabled = false;
+};
+
+/* ==================== avvio ==================== */
+async function start(){
+  if (!CFG || !CFG.chiave){ show('setup'); renderStats(); return; }
+  show('collezione');
+  $('#grid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px"><span class="spin"></span></div>`;
+  await refresh(false);
+  loadCatalog().catch(()=>{});
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+</script>
+</body>
+</html>
